@@ -1,0 +1,452 @@
+openapi: 3.0.0
+info:
+  title: Pet Care Booking API
+  version: 1.0.0
+  description: RESTful API สำหรับจองบริการดูแลสัตว์เลี้ยง
+servers:
+  - url: http://localhost:5000/api/v1
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Booking:
+      type: object
+      properties:
+        _id:
+          type: string
+        customerName:
+          type: string
+        phone:
+          type: string
+        bookingDate:
+          type: string
+          format: date
+        bookingTime:
+          type: string
+        status:
+          type: string
+        serviceId:
+          type: string
+        userId:
+          type: string
+        petId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Service:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: string
+        imageUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Pet:
+      type: object
+      properties:
+        _id:
+          type: string
+        petName:
+          type: string
+        petType:
+          type: string
+        breed:
+          type: string
+        age:
+          type: integer
+        note:
+          type: string
+        userId:
+          type: string
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+
+security:
+  - bearerAuth: []
+
+paths:
+  /users/register:
+    post:
+      summary: สมัครสมาชิก
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              /users/register:
+                post:
+                  summary: สมัครสมาชิก
+                  requestBody:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            phone:
+                              type: string
+                            password:
+                              type: string
+                  responses:
+                    '201':
+                      description: สมัครสมาชิกสำเร็จ
+              /users/login:
+                post:
+                  summary: ล็อกอิน
+                  requestBody:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          properties:
+                            phone:
+                              type: string
+                            password:
+                              type: string
+                  responses:
+                    '200':
+                      description: ล็อกอินสำเร็จ
+    get:
+      summary: ดูรายละเอียดผู้ใช้
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ข้อมูลผู้ใช้
+    put:
+      summary: แก้ไขข้อมูลผู้ใช้
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: แก้ไขข้อมูลผู้ใช้สำเร็จ
+    delete:
+      summary: ลบผู้ใช้ (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ลบผู้ใช้สำเร็จ
+  /bookings:
+    get:
+      summary: ดูรายการจองทั้งหมด (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: รายการจอง
+    post:
+      summary: สร้างการจองใหม่
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+      responses:
+        '201':
+          description: สร้างการจองสำเร็จ
+  /bookings/user/{userId}:
+    get:
+      summary: ดูรายการจองของผู้ใช้
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+              /bookings/user/{userId}:
+                get:
+                  summary: ดูรายการจองของผู้ใช้
+                  security:
+                    - bearerAuth: []
+                  parameters:
+                    - in: path
+                      name: userId
+                      required: true
+                      schema:
+                        type: string
+                  responses:
+                    '200':
+                      description: รายการจองของผู้ใช้
+          schema:
+            type: string
+      responses:
+        '200':
+          description: รายการจองของผู้ใช้
+  /bookings/{id}:
+    get:
+      summary: ดูรายละเอียดการจอง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ข้อมูลการจอง
+    put:
+      summary: แก้ไขการจอง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+      responses:
+        '200':
+          description: แก้ไขการจองสำเร็จ
+    delete:
+      summary: ลบการจอง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ลบการจองสำเร็จ
+  /services:
+    get:
+      summary: ดูบริการทั้งหมด
+      responses:
+        '200':
+          description: ข้อมูลบริการ
+    post:
+      summary: เพิ่มบริการ (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: เพิ่มบริการสำเร็จ
+  /services/{id}:
+    get:
+      summary: ดูรายละเอียดบริการ
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ข้อมูลบริการ
+    put:
+      summary: แก้ไขบริการ (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: แก้ไขบริการสำเร็จ
+    delete:
+      summary: ลบบริการ (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ลบบริการสำเร็จ
+  /pets:
+    get:
+      summary: ดูสัตว์เลี้ยงของผู้ใช้
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: ข้อมูลสัตว์เลี้ยง
+    post:
+      summary: เพิ่มสัตว์เลี้ยง
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+              /pets/user/{userId}:
+                get:
+                  summary: ดูสัตว์เลี้ยงของผู้ใช้ตาม userId
+                  security:
+                    - bearerAuth: []
+                  parameters:
+                    - in: path
+                      name: userId
+                      required: true
+                      schema:
+                        type: string
+                  responses:
+                    '200':
+                      description: ข้อมูลสัตว์เลี้ยงของผู้ใช้
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '201':
+          description: เพิ่มสัตว์เลี้ยงสำเร็จ
+  /pets/user/{userId}:
+    get:
+      summary: ดูสัตว์เลี้ยงของผู้ใช้ตาม userId
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ข้อมูลสัตว์เลี้ยงของผู้ใช้
+  /pets/{id}:
+    get:
+      summary: ดูรายละเอียดสัตว์เลี้ยง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ข้อมูลสัตว์เลี้ยง
+    put:
+      summary: แก้ไขสัตว์เลี้ยง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '200':
+          description: แก้ไขสัตว์เลี้ยงสำเร็จ
+    delete:
+      summary: ลบสัตว์เลี้ยง
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ลบสัตว์เลี้ยงสำเร็จ
